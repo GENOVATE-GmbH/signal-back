@@ -12,4 +12,11 @@ Files taken from it were modified in 2026 (see CHANGELOG.md) and carry a note sa
 signal/Backups.proto comes from Signal-Android (https://github.com/signalapp/Signal-Android),
 Copyright (C) 2018 Open Whisper Systems, licensed under the GNU AGPL, version 3.
 
+archivepb/backup.proto comes from libsignal (https://github.com/signalapp/libsignal,
+rust/message-backup/src/proto/backup.proto), Copyright Signal Messenger, LLC, licensed under the GNU AGPL,
+version 3 only. Only the go_package option was added.
+
+The reader for folder backups (archive/) was written for this fork from libsignal and Signal-Desktop
+(both AGPL-3.0-only); slurdge/signal-backup-decrypt (MIT) served as a description of the format.
+
 This fork as a whole is licensed under the GNU Affero General Public License, version 3 only (LICENSE).

@@ -41,11 +41,11 @@ const SubcommandHelp = `Usage: {{if .UsageText}}{{.UsageText}}{{else}}{{.HelpNam
 var coreFlags = []cli.Flag{
 	&cli.StringFlag{
 		Name:  "password, p",
-		Usage: "use `PASS` as password for backup file",
+		Usage: "use `PASS` as password (or recovery key) for the backup",
 	},
 	&cli.StringFlag{
 		Name:  "pwdfile, P",
-		Usage: "read password from `FILE`",
+		Usage: "read password (or recovery key) from `FILE`",
 	},
 	&cli.BoolFlag{
 		Name:  "verbose, v",
@@ -53,24 +53,29 @@ var coreFlags = []cli.Flag{
 	},
 }
 
-func setup(c *cli.Context) (*types.BackupFile, error) {
-	// -- Enable logging
-
+func setupLogging(c *cli.Context) {
 	if c.Bool("verbose") {
 		log.SetOutput(os.Stderr)
 	} else {
 		log.SetOutput(io.Discard)
 	}
+}
+
+func setup(c *cli.Context) (*types.BackupFile, error) {
+	setupLogging(c)
 
 	// -- Verify
 
 	if c.Args().Get(0) == "" {
 		return nil, errors.New("must specify a Signal backup file")
 	}
+	if isDir(c.Args().Get(0)) {
+		return nil, errors.New("this is a backup folder (newer format); only `extract` reads it")
+	}
 
 	// -- Initialise
 
-	pass, err := readPassword(c)
+	pass, err := readPassword(c, "Password: ")
 	if err != nil {
 		return nil, wrap(err, "unable to read password")
 	}
@@ -83,7 +88,7 @@ func setup(c *cli.Context) (*types.BackupFile, error) {
 	return bf, nil
 }
 
-func readPassword(c *cli.Context) (string, error) {
+func readPassword(c *cli.Context, prompt string) (string, error) {
 	var pass string
 
 	if c.String("password") != "" {
@@ -96,7 +101,7 @@ func readPassword(c *cli.Context) (string, error) {
 		pass = string(bs)
 	} else {
 		// Read from stdin
-		fmt.Fprint(os.Stderr, "Password: ")
+		fmt.Fprint(os.Stderr, prompt)
 		raw, err := term.ReadPassword(int(os.Stdin.Fd()))
 		if err != nil {
 			return "", wrap(err, "unable to read from stdin")

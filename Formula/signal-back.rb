@@ -5,7 +5,7 @@
 class SignalBack < Formula
   desc "Entschlüsselt Signal-Backups (Android) nach SQLite, CSV, JSON, XML"
   homepage "https://github.com/GENOVATE-GmbH/signal-back"
-  url "https://github.com/GENOVATE-GmbH/signal-back.git", tag: "v0.3.2"
+  url "https://github.com/GENOVATE-GmbH/signal-back.git", tag: "v0.4.0"
   license "AGPL-3.0-only"
   head "https://github.com/GENOVATE-GmbH/signal-back.git", branch: "main"
 

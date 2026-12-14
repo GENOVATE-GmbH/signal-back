@@ -26,9 +26,10 @@ tasks:
       - go build -o signal-back .
 
   proto:
-    desc: Erzeugt signal/Backups.pb.go neu (braucht protoc und protoc-gen-go im PATH)
+    desc: Erzeugt signal/Backups.pb.go und archivepb/backup.pb.go neu (braucht protoc und protoc-gen-go im PATH)
     cmds:
       - protoc --go_out=. --go_opt=paths=source_relative signal/Backups.proto
+      - protoc --go_out=. --go_opt=paths=source_relative archivepb/backup.proto
 
   install:
     desc: Installiert oder aktualisiert das Programm über Homebrew (baut die getaggte Version von GitHub)

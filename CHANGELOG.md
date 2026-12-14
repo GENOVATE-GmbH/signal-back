@@ -1,3 +1,14 @@
+## 0.4
+
+### 0.4.0 (2026-12-14)
+
+- Added:
+  - `extract` reads the newer folder backup (`SignalBackups` with `signal-backup-...` snapshots, written by
+    Signal Android, iOS and Desktop) with the 64-character recovery key and writes contacts, groups, chats and
+    messages to `signal.db`. A later snapshot adds only what is new. Attachments are not extracted
+  - Packages `archive` (reader, and a writer for test data) and `archivepb` (schema from libsignal)
+- Not tested with a real backup yet, only with generated ones and libsignal's key vectors
+
 ## 0.3
 
 ### 0.3.2 (2026-12-14)

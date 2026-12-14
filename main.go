@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/GENOVATE-GmbH/signal-back/archive"
 	"github.com/GENOVATE-GmbH/signal-back/cmd"
 	"github.com/GENOVATE-GmbH/signal-back/types"
 	"github.com/urfave/cli"
@@ -13,11 +14,11 @@ import (
 )
 
 var appname = "signal-back"
-var version = "0.3.2"
+var version = "0.4.0"
 
 func main() {
 	cli.VersionPrinter = func(c *cli.Context) {
-		fmt.Printf("%s %s\nSupports commit %s of Signal Protobuf:\n%s\n", appname, version, types.ProtoCommitHash, types.ProtoCommitURL)
+		fmt.Printf("%s %s\nSupports commit %s of Signal Protobuf:\n%s\nFolder backups: schema of libsignal commit %s\n", appname, version, types.ProtoCommitHash, types.ProtoCommitURL, archive.SchemaCommit)
 	}
 
 	app := cli.NewApp()

@@ -11,6 +11,8 @@ What changed here (details in [CHANGELOG.md](CHANGELOG.md)):
   protobuf code regenerated for `google.golang.org/protobuf`.
 - Truncated or damaged files and wrong passwords end in an error (`types.ErrDecrypt`) instead of a panic.
 - `extract` keeps an existing `signal.db` and adds only what is missing, see [Extracting](#extracting).
+- `extract` also reads the newer folder backup (`SignalBackups`, 64-character recovery key), see
+  [Folder backups](#folder-backups).
 - `types.Writer` creates encrypted backups for tests and mock data.
 - Tests.
 
@@ -36,6 +38,18 @@ err = bf.Consume(types.ConsumeFuncs{
 ```
 
 Import `github.com/GENOVATE-GmbH/signal-back/types` and `github.com/GENOVATE-GmbH/signal-back/signal`.
+
+Folder backups are read by `archive` (frames are `archivepb` messages):
+
+```go
+r, err := archive.Open("SignalBackups", recoveryKey) // or a signal-backup-... snapshot folder
+if err != nil { ... }
+defer r.Close()
+for {
+    frame, err := r.Frame() // io.EOF after the last one
+    ...
+}
+```
 
 ## License
 
@@ -113,6 +127,33 @@ signal-back extract -o folder signal-XXX.backup
 Enter your 30-digit password at the prompt (with or without spaces, doesn't matter). Note that your password will not be echoed back to you for security purposes.
 
 Everything will be extracted to the folder you specified. If you omitted the `-o` option, they'll be in the folder where you ran the command. Note that some attachments may have a `.unknown` extension; this is because `signal-back` might not be able to determine what type of files these are. Please report an issue on github if you encounter one of these.
+
+### Folder backups
+
+Signal Android, iOS and Desktop (8.30 and later) write local backups as a folder `SignalBackups` that holds
+snapshots `signal-backup-YYYY-MM-DD-HH-MM-SS` and the media in `files`. They are protected by the 64-character
+recovery key instead of a password.
+
+```sh
+signal-back extract -o folder path/to/SignalBackups
+```
+
+Give the `SignalBackups` folder (the newest snapshot is used) or one snapshot folder, and enter the recovery key
+at the prompt, the way Signal shows it (spaces and capitals do not matter) or with `-P FILE`.
+
+From a folder backup only `signal.db` is written, with the tables `recipient`, `groups`, `thread` and `message`
+(column names follow the Android database where it has the same thing; `message.type` is 23 for outgoing, 20 for
+incoming, 0 for anything else; `message.kind` says what the item is, `body` is set for text messages).
+**Attachments, stickers, avatars and settings are not extracted.** A later snapshot can be exported into the
+same `signal.db`: contacts, chats and messages that are already there are skipped. A database from a `.backup`
+file has a different layout and cannot be mixed with one from a folder backup.
+
+Backups downloaded from Signal's servers (they start with `SBACKUP`) cannot be decrypted offline.
+
+The format was implemented from [libsignal](https://github.com/signalapp/libsignal) (key derivation, with its
+test vectors), [Signal-Desktop](https://github.com/signalapp/Signal-Desktop) (local backup layout) and the
+description in [slurdge/signal-backup-decrypt](https://github.com/slurdge/signal-backup-decrypt). The schema
+`archivepb/backup.proto` is libsignal's `rust/message-backup/src/proto/backup.proto`.
 
 ## Formatting
 

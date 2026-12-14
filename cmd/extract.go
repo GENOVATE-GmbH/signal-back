@@ -30,11 +30,15 @@ var stickerInfoFilename = "pack_info.json"
 
 // Extract fulfils the `extract` subcommand.
 var Extract = cli.Command{
-	Name:               "extract",
-	Usage:              "Decrypt contents into individual files",
-	Description:        "Decrypt the backup and extract all files inside it.",
+	Name:  "extract",
+	Usage: "Decrypt contents into individual files",
+	Description: "Decrypt the backup and extract all files inside it.\n\n" +
+		"BACKUP is a .backup file with its 30-digit password, or a backup folder\n" +
+		"(SignalBackups or a signal-backup-... snapshot inside it) with the 64-character\n" +
+		"recovery key. From a folder only signal.db is written: contacts, groups, chats\n" +
+		"and messages, no attachments.",
 	CustomHelpTemplate: SubcommandHelp,
-	ArgsUsage:          "BACKUPFILE",
+	ArgsUsage:          "BACKUP",
 	Flags: append([]cli.Flag{
 		&cli.StringFlag{
 			Name:  "outdir, o",
@@ -62,6 +66,10 @@ var Extract = cli.Command{
 		},
 	}, coreFlags...),
 	Action: func(c *cli.Context) error {
+		// A folder is the newer backup format ("SignalBackups") with its recovery key.
+		if isDir(c.Args().Get(0)) {
+			return extractArchive(c)
+		}
 		bf, err := setup(c)
 		if err != nil {
 			return err
