@@ -1,5 +1,10 @@
 ## 0.3
 
+### 0.3.1 (2026-12-14)
+
+- Added:
+  - Homebrew formula (`Formula/signal-back.rb`) and `task install`. No change to the program
+
 ### 0.3.0 (2026-12-13)
 
 Fork at github.com/GENOVATE-GmbH/signal-back, based on sean-gugler/signal-back 0.2.1.

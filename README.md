@@ -20,6 +20,7 @@ You need [Go](https://go.dev) 1.27 or newer and, for the tasks, [go-task](https:
 
     task test     # go vet and tests
     task build    # ./signal-back
+    task install  # via Homebrew, builds the tagged version from GitHub (Formula/signal-back.rb)
 
 ## Use as a library
 

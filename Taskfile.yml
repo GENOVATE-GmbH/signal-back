@@ -29,3 +29,11 @@ tasks:
     desc: Erzeugt signal/Backups.pb.go neu (braucht protoc und protoc-gen-go im PATH)
     cmds:
       - protoc --go_out=. --go_opt=paths=source_relative signal/Backups.proto
+
+  install:
+    desc: Installiert oder aktualisiert das Programm über Homebrew (baut die getaggte Version von GitHub)
+    cmds:
+      - brew tap genovate-gmbh/signal-back https://github.com/GENOVATE-GmbH/signal-back
+      - brew update
+      - brew install genovate-gmbh/signal-back/signal-back
+      - brew upgrade genovate-gmbh/signal-back/signal-back
