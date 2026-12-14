@@ -1,16 +1,16 @@
+// Modified 2026 for the fork github.com/GENOVATE-GmbH/signal-back, see CHANGELOG.md and NOTICE.
+
 package cmd
 
 import (
 	"fmt"
 	"io"
-	"io/ioutil"
 	"log"
 	"strings"
 
-	"github.com/pkg/errors"
+	"github.com/GENOVATE-GmbH/signal-back/signal"
+	"github.com/GENOVATE-GmbH/signal-back/types"
 	"github.com/urfave/cli"
-	"github.com/xeals/signal-back/signal"
-	"github.com/xeals/signal-back/types"
 )
 
 // Analyse fulfils the `analyse` subcommand.
@@ -44,7 +44,7 @@ var Analyse = cli.Command{
 		fmt.Println("Analysing...")
 		a, err := AnalyseFile(bf, c)
 		if err != nil {
-			return errors.WithMessage(err, "failed to analyse file")
+			return wrap(err, "failed to analyse file")
 		}
 		fmt.Println("Password valid, file OK")
 
@@ -73,7 +73,7 @@ func AnalyseFile(bf *types.BackupFile, c *cli.Context) (map[string]int, error) {
 
 	counts := make(map[string]int)
 	statementTypes := make(map[string]string)
-	var data_sink io.Writer = ioutil.Discard
+	var data_sink io.Writer = io.Discard
 
 	for _, caps := range []string{
 		"CREATE TABLE ",
@@ -104,7 +104,7 @@ func AnalyseFile(bf *types.BackupFile, c *cli.Context) (map[string]int, error) {
 	frame_number := 1
 
 	fns := types.ConsumeFuncs{
-		FrameFunc:      func(f *signal.BackupFrame, pos int64, frame_length uint32) error {
+		FrameFunc: func(f *signal.BackupFrame, pos int64, frame_length uint32) error {
 			if ended == 1 {
 				fmt.Println("*** Warning: more frames found after 'end' frame")
 				ended++
@@ -174,17 +174,17 @@ func AnalyseFile(bf *types.BackupFile, c *cli.Context) (map[string]int, error) {
 			counts["bytes_attachment"] += int(n)
 			return bf.DecryptAttachment(n, data_sink)
 		},
-		AvatarFunc:     func(a *signal.Avatar) error {
+		AvatarFunc: func(a *signal.Avatar) error {
 			n := a.GetLength()
 			counts["bytes_avatar"] += int(n)
 			return bf.DecryptAttachment(n, data_sink)
 		},
-		StickerFunc:    func(s *signal.Sticker) error {
+		StickerFunc: func(s *signal.Sticker) error {
 			n := s.GetLength()
 			counts["bytes_sticker"] += int(n)
 			return bf.DecryptAttachment(n, data_sink)
 		},
-		StatementFunc:  func(s *signal.SqlStatement) error {
+		StatementFunc: func(s *signal.SqlStatement) error {
 			stmt := s.GetStatement()
 			found := false
 			for prefix, key := range statementTypes {

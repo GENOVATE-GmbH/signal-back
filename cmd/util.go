@@ -1,16 +1,17 @@
+// Modified 2026 for the fork github.com/GENOVATE-GmbH/signal-back, see CHANGELOG.md and NOTICE.
+
 package cmd
 
 import (
 	"fmt"
-	"io/ioutil"
+	"io"
 	"log"
 	"os"
-	"syscall"
 
-	"github.com/pkg/errors"
+	"errors"
+	"github.com/GENOVATE-GmbH/signal-back/types"
 	"github.com/urfave/cli"
-	"github.com/xeals/signal-back/types"
-	"golang.org/x/crypto/ssh/terminal"
+	"golang.org/x/term"
 )
 
 // AppHelp is the help template.
@@ -58,7 +59,7 @@ func setup(c *cli.Context) (*types.BackupFile, error) {
 	if c.Bool("verbose") {
 		log.SetOutput(os.Stderr)
 	} else {
-		log.SetOutput(ioutil.Discard)
+		log.SetOutput(io.Discard)
 	}
 
 	// -- Verify
@@ -71,12 +72,12 @@ func setup(c *cli.Context) (*types.BackupFile, error) {
 
 	pass, err := readPassword(c)
 	if err != nil {
-		return nil, errors.Wrap(err, "unable to read password")
+		return nil, wrap(err, "unable to read password")
 	}
 
 	bf, err := types.NewBackupFile(c.Args().Get(0), pass)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to open backup file")
+		return nil, wrap(err, "failed to open backup file")
 	}
 
 	return bf, nil
@@ -88,17 +89,17 @@ func readPassword(c *cli.Context) (string, error) {
 	if c.String("password") != "" {
 		pass = c.String("password")
 	} else if c.String("pwdfile") != "" {
-		bs, err := ioutil.ReadFile(c.String("pwdfile"))
+		bs, err := os.ReadFile(c.String("pwdfile"))
 		if err != nil {
-			return "", errors.Wrap(err, "unable to read file")
+			return "", wrap(err, "unable to read file")
 		}
 		pass = string(bs)
 	} else {
 		// Read from stdin
 		fmt.Fprint(os.Stderr, "Password: ")
-		raw, err := terminal.ReadPassword(int(syscall.Stdin))
+		raw, err := term.ReadPassword(int(os.Stdin.Fd()))
 		if err != nil {
-			return "", errors.Wrap(err, "unable to read from stdin")
+			return "", wrap(err, "unable to read from stdin")
 		}
 		fmt.Fprint(os.Stderr, "\n")
 		pass = string(raw)

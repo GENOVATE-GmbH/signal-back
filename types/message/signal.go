@@ -1,3 +1,5 @@
+// Modified 2026 for the fork github.com/GENOVATE-GmbH/signal-back, see CHANGELOG.md and NOTICE.
+
 package message
 
 import (
@@ -12,7 +14,7 @@ import (
 // and because it also represents "sender".
 type Correspondent struct {
 	XMLName xml.Name `xml:"correspondent"`
-	Number    string   `xml:"number,attr"` // required
+	Number  string   `xml:"number,attr"` // required
 }
 
 // Correspondent fields as stored in signal database (relevant subset)
@@ -58,29 +60,29 @@ type Messages struct {
 }
 
 type AttachmentList struct {
-	XMLName xml.Name `xml:"attachments"`
-	Attachments   []Attachment
+	XMLName     xml.Name `xml:"attachments"`
+	Attachments []Attachment
 }
 
 type Message struct {
-	XMLName      xml.Name `xml:"message"`
-	AttachmentList     AttachmentList
-	DateSent       uint64  `xml:"date_sent,attr"`      // optional
-	DateReceived           uint64   `xml:"date_received,attr"`           // required
-	Type           SMSType  `xml:"type,attr"`           // required
-	Body           *string   `xml:"body,attr"`           // required
-	SubscriptionId int64    `xml:"sub_id,attr"`         // optional
-	Read           int64    `xml:"read,attr"`           // required
-	Status         *uint64    `xml:"status,attr"`         // required
-	CtL          string  `xml:"ct_l,attr"`          // required (ContentLocation)
-	TrId         string  `xml:"tr_id,attr"`         // required (TransactionID)
-	MessageId          int64   `xml:"message_id,attr"`          // required
-	MType        *uint64 `xml:"m_type,attr"`        // required (MessageType)
-	MSize        string  `xml:"m_size,attr"`        // required (MessageSize)
-	ReadableDate   *string  `xml:"readable_date,attr"`  // optional
-	ContactName           *string   `xml:"contact_name,attr"`           // required
-	GroupName           *string   `xml:"group_name,attr"`           // required
-	GroupDate       uint64  `xml:"-"`      // optional
+	XMLName        xml.Name `xml:"message"`
+	AttachmentList AttachmentList
+	DateSent       uint64  `xml:"date_sent,attr"`     // optional
+	DateReceived   uint64  `xml:"date_received,attr"` // required
+	Type           SMSType `xml:"type,attr"`          // required
+	Body           *string `xml:"body,attr"`          // required
+	SubscriptionId int64   `xml:"sub_id,attr"`        // optional
+	Read           int64   `xml:"read,attr"`          // required
+	Status         *uint64 `xml:"status,attr"`        // required
+	CtL            string  `xml:"ct_l,attr"`          // required (ContentLocation)
+	TrId           string  `xml:"tr_id,attr"`         // required (TransactionID)
+	MessageId      int64   `xml:"message_id,attr"`    // required
+	MType          *uint64 `xml:"m_type,attr"`        // required (MessageType)
+	MSize          string  `xml:"m_size,attr"`        // required (MessageSize)
+	ReadableDate   *string `xml:"readable_date,attr"` // optional
+	ContactName    *string `xml:"contact_name,attr"`  // required
+	GroupName      *string `xml:"group_name,attr"`    // required
+	GroupDate      uint64  `xml:"-"`                  // optional
 }
 
 // https://github.com/signalapp/Signal-Android/blob/main/app/src/main/java/org/thoughtcrime/securesms/database/MessageTable.kt
@@ -96,7 +98,7 @@ type DbMessage struct {
 	DateSent        uint64 //SMS DateSent, MMS Date
 	Read            int64
 	St              sql.NullInt64 //SMS Status
-	Type            int64 //SMS Type, MMS MsgBox
+	Type            int64         //SMS Type, MMS MsgBox
 	Body            sql.NullString
 	SubscriptionId  int64
 	MType           sql.NullInt64  //MessageType
@@ -108,19 +110,19 @@ type DbMessage struct {
 // NewMessage constructs an XML Message struct from a SQL record.
 func NewMessage(msg DbMessage) Message {
 	xml := Message{
-		MessageId:          msg.ID,
+		MessageId:      msg.ID,
 		Type:           TranslateSMSType(msg.Type),
 		Body:           StringPtr(msg.Body),
 		SubscriptionId: msg.SubscriptionId,
-		DateSent:     msg.DateSent,
-		DateReceived: msg.DateReceived,
+		DateSent:       msg.DateSent,
+		DateReceived:   msg.DateReceived,
 		Read:           msg.Read,
-		Status:       IntPtr(msg.St),
-		CtL:          StringRef(msg.CtL),
-		TrId:         StringRef(msg.TrId),
-		MType:         IntPtr(msg.MType),
-		MSize:        "null",
-		ReadableDate: IntToTime(&msg.DateSent),
+		Status:         IntPtr(msg.St),
+		CtL:            StringRef(msg.CtL),
+		TrId:           StringRef(msg.TrId),
+		MType:          IntPtr(msg.MType),
+		MSize:          "null",
+		ReadableDate:   IntToTime(&msg.DateSent),
 	}
 	if v := IntPtr(msg.MSize); v != nil {
 		xml.MSize = strconv.FormatUint(*v, 10)
@@ -131,7 +133,7 @@ func NewMessage(msg DbMessage) Message {
 func SetMessageContact(msg *DbMessage, xml *Message, correspondents map[int64]DbCorrespondent, threads map[int64]DbThread, groups map[int64]DbGroup) {
 	if thread, ok := threads[msg.ThreadId]; ok {
 		tid := thread.RecipientId
-		
+
 		if group, ok := groups[tid]; ok {
 			name := StringPtr(group.Title)
 			if name == nil || *name == "" {
@@ -163,37 +165,37 @@ func SetMessageContact(msg *DbMessage, xml *Message, correspondents map[int64]Db
 
 // Attachment holds a single attachment for a Message.
 type Attachment struct {
-	XMLName  xml.Name `xml:"attachment"`
-	DataSize uint64   `xml:"-"`
-	ContentType string   `xml:"content_type,attr"`
-	RemoteKey     string   `xml:"remote_key,attr"` // required
-	RemoteLocation     string   `xml:"remote_location,attr"` // required
-	FileName     string   `xml:"file_name,attr"` // required
-	Src     *string   `xml:"src,attr"`
-	Text     string   `xml:"text,attr"`  // required
-	Data     *string  `xml:"data,attr"`  // optional
+	XMLName        xml.Name `xml:"attachment"`
+	DataSize       uint64   `xml:"-"`
+	ContentType    string   `xml:"content_type,attr"`
+	RemoteKey      string   `xml:"remote_key,attr"`      // required
+	RemoteLocation string   `xml:"remote_location,attr"` // required
+	FileName       string   `xml:"file_name,attr"`       // required
+	Src            *string  `xml:"src,attr"`
+	Text           string   `xml:"text,attr"` // required
+	Data           *string  `xml:"data,attr"` // optional
 }
 
 // Attachment fields as stored in signal database (relevant subset)
 type DbAttachment struct {
-	ID              int64
+	ID             int64
 	MessageId      int64
-	DataSize uint64
-	ContentType       sql.NullString
-	RemoteKey       sql.NullString
-	RemoteLocation       sql.NullString
-	TransferState uint64
-	FileName sql.NullString
+	DataSize       uint64
+	ContentType    sql.NullString
+	RemoteKey      sql.NullString
+	RemoteLocation sql.NullString
+	TransferState  uint64
+	FileName       sql.NullString
 }
 
 // NewAttachment constructs an XML Attachment struct from a SQL record.
 func NewAttachment(attachment DbAttachment) Attachment {
 	xml := Attachment{
-		ContentType:       StringRef(attachment.ContentType),
-		RemoteKey:       StringRef(attachment.RemoteKey),
-		RemoteLocation:       StringRef(attachment.RemoteLocation),
+		ContentType:    StringRef(attachment.ContentType),
+		RemoteKey:      StringRef(attachment.RemoteKey),
+		RemoteLocation: StringRef(attachment.RemoteLocation),
 		FileName:       StringRef(attachment.FileName),
-		DataSize: attachment.DataSize,
+		DataSize:       attachment.DataSize,
 	}
 
 	return xml

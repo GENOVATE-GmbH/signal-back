@@ -1,0 +1,15 @@
+signal-back
+===========
+
+This is a fork of signal-back:
+
+  - xeals/signal-back          https://github.com/xeals/signal-back          (original, 2018)
+  - sean-gugler/signal-back    https://github.com/sean-gugler/signal-back    (v0.2.1, 2024, the base of this fork)
+
+The original work is licensed under the Apache License, Version 2.0; its text is kept in LICENSE-APACHE.
+Files taken from it were modified in 2026 (see CHANGELOG.md) and carry a note saying so.
+
+signal/Backups.proto comes from Signal-Android (https://github.com/signalapp/Signal-Android),
+Copyright (C) 2018 Open Whisper Systems, licensed under the GNU AGPL, version 3.
+
+This fork as a whole is licensed under the GNU Affero General Public License, version 3 only (LICENSE).

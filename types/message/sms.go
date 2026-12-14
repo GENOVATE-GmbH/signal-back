@@ -1,11 +1,12 @@
+// Modified 2026 for the fork github.com/GENOVATE-GmbH/signal-back, see CHANGELOG.md and NOTICE.
+
 package message
 
 import (
 	"database/sql"
+	"fmt"
 	"log"
 	"time"
-
-	"github.com/pkg/errors"
 )
 
 // Character sets as specified by IANA.
@@ -67,7 +68,7 @@ func SetMMSMessageType(messageType uint64, mms *MMS) error {
 		mms.V = 16
 		break
 	default:
-		return errors.Errorf("unsupported message type %v encountered", messageType)
+		return fmt.Errorf("unsupported message type %v encountered", messageType)
 	}
 
 	mms.MType = &messageType

@@ -10,6 +10,7 @@ package signal;
 
 option java_package         = "org.thoughtcrime.securesms.backup";
 option java_outer_classname = "BackupProtos";
+option go_package          = "github.com/GENOVATE-GmbH/signal-back/signal";
 
 message SqlStatement {
     message SqlParameter {

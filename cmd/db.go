@@ -1,3 +1,5 @@
+// Modified 2026 for the fork github.com/GENOVATE-GmbH/signal-back, see CHANGELOG.md and NOTICE.
+
 package cmd
 
 import (
@@ -6,8 +8,6 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
-
-	"github.com/pkg/errors"
 )
 
 var snakeCase *strings.Replacer
@@ -17,7 +17,7 @@ func makeReplacer() *strings.Replacer {
 	for ch := 'a'; ch <= 'z'; ch++ {
 		CH := ch - 'a' + 'A'
 		r = append(r, string(CH))
-		r = append(r, "_" + string(ch))
+		r = append(r, "_"+string(ch))
 	}
 	return strings.NewReplacer(r...)
 }
@@ -57,10 +57,10 @@ func HasTable(db *sql.DB, table string) (bool, error) {
 
 	rows, err := db.Query(q)
 	if err != nil {
-		return false, errors.Wrap(err, q)
+		return false, wrap(err, q)
 	}
 	defer rows.Close()
-	
+
 	return rows.Next(), nil
 }
 
@@ -68,8 +68,8 @@ func HasTable(db *sql.DB, table string) (bool, error) {
 
 // Read all rows from table, but only columns that are named as struct members.
 // WordCase members are automatically matched with snake_case columns of the same name.
-func SelectStructFromTable(db *sql.DB, record interface{}, table string) ([]interface{}, error) {
-	var result []interface{}
+func SelectStructFromTable(db *sql.DB, record any, table string) ([]any, error) {
+	var result []any
 
 	typ := reflect.TypeOf(record)
 	n := typ.NumField()
@@ -79,7 +79,7 @@ func SelectStructFromTable(db *sql.DB, record interface{}, table string) ([]inte
 
 	rows, err := db.Query(q)
 	if err != nil {
-		return nil, errors.Wrap(err, q)
+		return nil, wrap(err, q)
 	}
 	defer rows.Close()
 
@@ -88,13 +88,13 @@ func SelectStructFromTable(db *sql.DB, record interface{}, table string) ([]inte
 		data := reflect.New(typ)
 		val := data.Elem()
 
-		I := make([]interface{}, n)
+		I := make([]any, n)
 		for i := 0; i < n; i++ {
 			I[i] = val.Field(i).Addr().Interface()
 		}
 
 		if err = rows.Scan(I...); err != nil {
-			return nil, errors.Wrap(err, "scan")
+			return nil, wrap(err, "scan")
 		}
 
 		result = append(result, data.Interface())
@@ -102,12 +102,12 @@ func SelectStructFromTable(db *sql.DB, record interface{}, table string) ([]inte
 	return result, nil
 }
 
-func SelectEntireTable(db *sql.DB, table string) (columnNames []string, records [][]interface{}, result error) {
+func SelectEntireTable(db *sql.DB, table string) (columnNames []string, records [][]any, result error) {
 	q := fmt.Sprintf("SELECT * FROM %s", table)
 
 	rows, err := db.Query(q)
 	if err != nil {
-		return nil, nil, errors.Wrap(err, q)
+		return nil, nil, wrap(err, q)
 	}
 	defer rows.Close()
 
@@ -115,23 +115,23 @@ func SelectEntireTable(db *sql.DB, table string) (columnNames []string, records 
 	// (useful for CSV header row and JSON field names)
 	columnNames, err = rows.Columns()
 	if err != nil {
-		return nil, nil, errors.Wrap(err, q)
+		return nil, nil, wrap(err, q)
 	}
 
 	// Scan rows into generic arrays of type interface{}
 	for rows.Next() {
 		columns, err := rows.ColumnTypes()
 		if err != nil {
-			return nil, nil, errors.Wrap(err, q)
+			return nil, nil, wrap(err, q)
 		}
 
-		cols := make([]interface{}, 0, len(columns))
+		cols := make([]any, 0, len(columns))
 		for _, col := range columns {
 			cols = append(cols, ScanType(col))
 		}
 
 		if err = rows.Scan(cols...); err != nil {
-			return nil, nil, errors.Wrap(err, "scan")
+			return nil, nil, wrap(err, "scan")
 		}
 
 		// Fixup null values back to nil
@@ -148,7 +148,7 @@ func SelectEntireTable(db *sql.DB, table string) (columnNames []string, records 
 }
 
 // Accommodate deficiencies in the driver's ScanType()
-func ScanType(col *sql.ColumnType) interface{} {
+func ScanType(col *sql.ColumnType) any {
 	typ := col.ScanType()
 	if typ == nil {
 		// Driver always chooses a pointer to a /primitive/ data type
@@ -172,7 +172,7 @@ func ScanType(col *sql.ColumnType) interface{} {
 }
 
 // Convert results from SelectEntireTable into strings
-func StringifyRows(vrows [][]interface{}, limit int) [][]string {
+func StringifyRows(vrows [][]any, limit int) [][]string {
 	srows := [][]string{}
 	for i, vrow := range vrows {
 		if i == limit {

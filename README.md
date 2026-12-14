@@ -1,31 +1,52 @@
 # Notes about this fork
 
-Motivated because Signal data formats change over time, and the original fork seems to have been abandoned.
+Fork of [sean-gugler/signal-back](https://github.com/sean-gugler/signal-back) v0.2.1, which is itself a fork of
+[xeals/signal-back](https://github.com/xeals/signal-back). That fork was tested by its author against real Signal
+backups made in 2022 and 2024. **This fork has only been tested with generated test backups so far, not with a
+real one.**
 
-This fork has been tested with a Windows 10 build against Signal backup files that were created on these dates:
-* 2022-02-05
-* 2022-12-12
-* 2024-06-08
+What changed here (details in [CHANGELOG.md](CHANGELOG.md)):
 
-Binaries for this tool have not yet been updated in github. You'll need to rebuild from source.
+- One Go module with its own path, current dependencies, standard library instead of `pkg/errors` and `x/crypto`,
+  protobuf code regenerated for `google.golang.org/protobuf`.
+- Truncated or damaged files and wrong passwords end in an error (`types.ErrDecrypt`) instead of a panic.
+- `extract` keeps an existing `signal.db` and adds only what is missing, see [Extracting](#extracting).
+- `types.Writer` creates encrypted backups for tests and mock data.
+- Tests.
 
 ## Building
-You must have [Go](https://golang.org) and [dep](https://github.com/golang/dep) installed.
 
-The following steps will create binaries:
+You need [Go](https://go.dev) 1.27 or newer and, for the tasks, [go-task](https://taskfile.dev).
 
-     git clone https://github.com/sean-gugler/signal-back
-     go get
-     build_all.sh 
+    task test     # go vet and tests
+    task build    # ./signal-back
 
-Below is the documentation from the upstream author xeals. Parts have been updated for this fork, but others are significantly outdated.
+## Use as a library
+
+```go
+bf, err := types.NewBackupFile("signal-2026-12-13-08-00-00.backup", password)
+if err != nil { ... }
+err = bf.Consume(types.ConsumeFuncs{
+    StatementFunc: func(s *signal.SqlStatement) error {
+        // s.GetStatement() is SQL such as "INSERT INTO message VALUES (?,?,...)", s.GetParameters() its values
+        return nil
+    },
+})
+```
+
+Import `github.com/GENOVATE-GmbH/signal-back/types` and `github.com/GENOVATE-GmbH/signal-back/signal`.
+
+## License
+
+AGPL-3.0-only for this fork as a whole ([LICENSE](LICENSE)). The original work is Apache-2.0
+([LICENSE-APACHE](LICENSE-APACHE)), see [NOTICE](NOTICE).
+
+Below is the documentation from the upstream author xeals. Parts have been updated, others are outdated.
 
 ---
 
 
 # signal-back
-
-[![Build status](https://travis-ci.org/xeals/signal-back.svg?branch=master)](https://travis-ci.org/xeals/signal-back)
 
 Since version 4.17.5, the Signal Android app encrypts its backup files. While these are undoubtedly a security benefit over unencrypted backups, they do present an issue in being read into other systems or simply by their owner.
 
@@ -82,7 +103,7 @@ In the examples below, the app will be referred to as simply `signal-back`. You 
 
 ## Extracting
 
-All messages are stored in a sqlite3 database file. Attachment files such as images, videos, and PDFs will be placed in a subfolder named `Attachments`.
+All messages are stored in a sqlite3 database file, `signal.db`. If that file already exists in the output folder, it is kept: tables and rows it already contains are skipped (rows are recognised by their key, existing rows are never overwritten), new ones are added. This way a newer backup can be exported into the same database. Tables without a key are only filled when they are empty. If the backup has a different table layout than the database (another Signal version), `extract` stops and leaves the database unchanged; export into a new folder then. Attachment files such as images, videos, and PDFs will be placed in a subfolder named `Attachments`.
 
 ```sh
 signal-back extract -o folder signal-XXX.backup

@@ -1,9 +1,11 @@
+// Modified 2026 for the fork github.com/GENOVATE-GmbH/signal-back, see CHANGELOG.md and NOTICE.
+
 package types
 
 import (
 	"strings"
 
-	"github.com/xeals/signal-back/signal"
+	"github.com/GENOVATE-GmbH/signal-back/signal"
 )
 
 type ColumnType int
@@ -18,11 +20,16 @@ const (
 
 func columnTypeFromString(s string) ColumnType {
 	switch s {
-	case "TEXT":    return CT_Text
-	case "INTEGER": return CT_Integer
-	case "REAL":    return CT_Real
-	case "BLOB":    return CT_Blob
-	default:        return CT_None
+	case "TEXT":
+		return CT_Text
+	case "INTEGER":
+		return CT_Integer
+	case "REAL":
+		return CT_Real
+	case "BLOB":
+		return CT_Blob
+	default:
+		return CT_None
 	}
 }
 
@@ -79,17 +86,17 @@ func (s *Schema) HasField(name string) bool {
 	return ok
 }
 
-func (s *Schema) Field(row []*signal.SqlStatement_SqlParameter, column string) interface{} {
+func (s *Schema) Field(row []*signal.SqlStatement_SqlParameter, column string) any {
 	i, ok := s.Index[column]
-	t     := s.Type[i]
+	t := s.Type[i]
 	if !ok {
 		panic("Field not found: " + column)
 	}
 	return ParameterValue(row[i], t)
 }
 
-func (s *Schema) RowValues(row []*signal.SqlStatement_SqlParameter) []interface{} {
-	pv := make([]interface{}, len(row))
+func (s *Schema) RowValues(row []*signal.SqlStatement_SqlParameter) []any {
+	pv := make([]any, len(row))
 	for i, v := range row {
 		pv[i] = ParameterValue(v, s.Type[i])
 	}
@@ -109,28 +116,32 @@ func signed(u *uint64) *int64 {
 	return &s
 }
 
-func ParameterValue(p *signal.SqlStatement_SqlParameter, typ ColumnType) interface{} {
+func ParameterValue(p *signal.SqlStatement_SqlParameter, typ ColumnType) any {
 	// https://www.sqlite.org/datatype3.html#type_affinity
 	//     "The type affinity of a column is the recommended type for data stored
 	//     in that column. The important idea here is that the type is recommended,
 	//     not required. Any column can still store any type of data."
 
-	if         p.StringParameter != nil {
+	if p.StringParameter != nil {
 		return p.StringParameter
-	} else if  p.IntegerParameter != nil {
+	} else if p.IntegerParameter != nil {
 		return signed(p.IntegerParameter)
-	} else if  p.DoubleParameter != nil {
+	} else if p.DoubleParameter != nil {
 		return p.DoubleParameter
-	} else if  p.BlobParameter != nil {
+	} else if p.BlobParameter != nil {
 		return p.BlobParameter
 	}
 
 	// return nil value of specific type if possible
 	switch typ {
-	case CT_Text:       return p.StringParameter
-	case CT_Integer:    return signed(p.IntegerParameter)
-	case CT_Real:       return p.DoubleParameter
-	case CT_Blob:       return p.BlobParameter
+	case CT_Text:
+		return p.StringParameter
+	case CT_Integer:
+		return signed(p.IntegerParameter)
+	case CT_Real:
+		return p.DoubleParameter
+	case CT_Blob:
+		return p.BlobParameter
 	}
 
 	return nil

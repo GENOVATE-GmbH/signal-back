@@ -1,17 +1,19 @@
+// Modified 2026 for the fork github.com/GENOVATE-GmbH/signal-back, see CHANGELOG.md and NOTICE.
+
 package main
 
 import (
 	"fmt"
 	"os"
 
+	"github.com/GENOVATE-GmbH/signal-back/cmd"
+	"github.com/GENOVATE-GmbH/signal-back/types"
 	"github.com/urfave/cli"
-	"github.com/xeals/signal-back/cmd"
-	"github.com/xeals/signal-back/types"
 	_ "modernc.org/sqlite"
 )
 
 var appname = "signal-back"
-var version = "0.2.1"
+var version = "0.3.0"
 
 func main() {
 	cli.VersionPrinter = func(c *cli.Context) {
@@ -44,7 +46,7 @@ func main() {
 	// 	if c.String("log") != "" {
 	// 		f, err := os.OpenFile(c.String("log"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
 	// 		if err != nil {
-	// 			return errors.Wrap(err, "unable to create logging file")
+	// 			return wrap(err, "unable to create logging file")
 	// 		}
 	// 		logger = f
 	// 	} else {

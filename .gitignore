@@ -1,4 +1,8 @@
+# gebautes Programm im Wurzelordner
+/signal-back
+# Backups und Exporte gehören nie ins Repo
 signal*backup*
-vendor/
-signal-back
-release/
+*.db
+.DS_Store
+/.task/
+.claude/

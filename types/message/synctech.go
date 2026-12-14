@@ -1,3 +1,5 @@
+// Modified 2026 for the fork github.com/GENOVATE-GmbH/signal-back, see CHANGELOG.md and NOTICE.
+
 package message
 
 import (
@@ -224,59 +226,59 @@ func NewMMS(mms DbMMS, recipient DbRecipient) MMS {
 
 // MMSPart holds a data blob for an MMS.
 type MMSPart struct {
-	XMLName  xml.Name `xml:"part"`
-	DataSize uint64   `xml:"-"`
-	UniqueId uint64   `xml:"-"`
-	PendingPush int64 `xml:"-"`
-	Seq      uint64   `xml:"seq,attr"`   // required
-	Ct       string   `xml:"ct,attr"`    // required (ContentType)
-	Name     string   `xml:"name,attr"`  // required
-	ChSet    string   `xml:"chset,attr"` // required (CharacterSet)
-	Cd       string   `xml:"cd,attr"`    // required (ContentDisposition)
-	Fn       string   `xml:"fn,attr"`    // required
-	CID      string   `xml:"cid,attr"`   // required
-	Cl       string   `xml:"cl,attr"`    // required (ContentLocation)
-	CttS     string   `xml:"ctt_s,attr"` // required
-	CttT     string   `xml:"ctt_t,attr"` // required
-	Text     string   `xml:"text,attr"`  // required
-	Data     *string  `xml:"data,attr"`  // optional
-	Src      *string  `xml:"src,attr"`   // optional
+	XMLName     xml.Name `xml:"part"`
+	DataSize    uint64   `xml:"-"`
+	UniqueId    uint64   `xml:"-"`
+	PendingPush int64    `xml:"-"`
+	Seq         uint64   `xml:"seq,attr"`   // required
+	Ct          string   `xml:"ct,attr"`    // required (ContentType)
+	Name        string   `xml:"name,attr"`  // required
+	ChSet       string   `xml:"chset,attr"` // required (CharacterSet)
+	Cd          string   `xml:"cd,attr"`    // required (ContentDisposition)
+	Fn          string   `xml:"fn,attr"`    // required
+	CID         string   `xml:"cid,attr"`   // required
+	Cl          string   `xml:"cl,attr"`    // required (ContentLocation)
+	CttS        string   `xml:"ctt_s,attr"` // required
+	CttT        string   `xml:"ctt_t,attr"` // required
+	Text        string   `xml:"text,attr"`  // required
+	Data        *string  `xml:"data,attr"`  // optional
+	Src         *string  `xml:"src,attr"`   // optional
 }
 
 // Part fields as stored in signal database (relevant subset)
 type DbPart struct {
-	Mid      int64  //MessageId
-	Seq      int64  //Sequence
-	Ct       string //ContentType
-	Name     sql.NullString
-	Chset    sql.NullString //CharacterSet
-	Cd       sql.NullString //ContentDisposition
-	Fn       sql.NullString
-	Cid      sql.NullString
-	Cl       sql.NullString //ContentLocation
-	CttS     sql.NullString //NullInt64
-	CttT     sql.NullString
+	Mid         int64  //MessageId
+	Seq         int64  //Sequence
+	Ct          string //ContentType
+	Name        sql.NullString
+	Chset       sql.NullString //CharacterSet
+	Cd          sql.NullString //ContentDisposition
+	Fn          sql.NullString
+	Cid         sql.NullString
+	Cl          sql.NullString //ContentLocation
+	CttS        sql.NullString //NullInt64
+	CttT        sql.NullString
 	PendingPush int64
-	DataSize uint64
-	UniqueId uint64
+	DataSize    uint64
+	UniqueId    uint64
 }
 
 // NewPart constructs an XML Part struct from a SQL record.
 func NewPart(part DbPart) (int64, MMSPart) {
 	xml := MMSPart{
-		DataSize: part.DataSize,
-		UniqueId: part.UniqueId,
+		DataSize:    part.DataSize,
+		UniqueId:    part.UniqueId,
 		PendingPush: part.PendingPush,
-		Seq:      uint64(part.Seq),
-		Ct:       part.Ct,
-		Name:     StringRef(part.Name),
-		ChSet:    StringRef(part.Chset),
-		Cd:       StringRef(part.Cd),
-		Fn:       StringRef(part.Fn),
-		CID:      StringRef(part.Cid),
-		Cl:       StringRef(part.Cl),
-		CttS:     StringRef(part.CttS),
-		CttT:     StringRef(part.CttT),
+		Seq:         uint64(part.Seq),
+		Ct:          part.Ct,
+		Name:        StringRef(part.Name),
+		ChSet:       StringRef(part.Chset),
+		Cd:          StringRef(part.Cd),
+		Fn:          StringRef(part.Fn),
+		CID:         StringRef(part.Cid),
+		Cl:          StringRef(part.Cl),
+		CttS:        StringRef(part.CttS),
+		CttT:        StringRef(part.CttT),
 	}
 	if xml.ChSet == "" {
 		xml.ChSet = CharsetUTF8
@@ -307,4 +309,3 @@ func NewPartText(mms MMS) MMSPart {
 
 	return xml
 }
-
