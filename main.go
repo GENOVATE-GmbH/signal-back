@@ -13,7 +13,7 @@ import (
 )
 
 var appname = "signal-back"
-var version = "0.3.1"
+var version = "0.3.2"
 
 func main() {
 	cli.VersionPrinter = func(c *cli.Context) {

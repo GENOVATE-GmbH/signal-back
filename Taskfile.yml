@@ -36,4 +36,3 @@ tasks:
       - brew tap genovate-gmbh/signal-back https://github.com/GENOVATE-GmbH/signal-back
       - brew update
       - brew install genovate-gmbh/signal-back/signal-back
-      - brew upgrade genovate-gmbh/signal-back/signal-back

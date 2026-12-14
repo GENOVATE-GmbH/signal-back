@@ -1,5 +1,11 @@
 ## 0.3
 
+### 0.3.2 (2026-12-14)
+
+- Fixed:
+  - `task install` no longer runs a redundant `brew upgrade` (warning "already installed")
+  - Formula passed `-s -w` to the linker twice
+
 ### 0.3.1 (2026-12-14)
 
 - Added:
